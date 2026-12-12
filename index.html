@@ -7,7 +7,7 @@
 <meta name="description" content="سباق الأثر: تحدٍّ مجتمعي لمدة 7 أيام من NextStep AI. استقطب أشخاصًا جددًا، اجمع النقاط ونافس على جوائز قيمة.">
 <meta property="og:title" content="سباق الأثر | NextStep AI"><meta property="og:description" content="7 أيام من الطموح والمبادرة وصناعة الأثر. شارك الآن!"><meta property="og:image" content="assets/poster.jpg"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/logo.png">
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Montserrat:wght@700&display=swap" rel="stylesheet">
 <style>
 :root{--navy:#fff;--navy2:#eaf3ff;--card:#fff;--cy:#35D6F5;--sky:#146EF5;--ice:#0D1B3D;--ink:#0D1B3D;--mut:#5b6b8a;--line:rgba(20,110,245,.14);--sh:0 12px 34px rgba(20,110,245,.12)}
 *{margin:0;padding:0;box-sizing:border-box}
@@ -271,30 +271,25 @@ async '/admin'(){
 // ---- بطاقة المشاركة (Canvas) ----
 const img=src=>new Promise(r=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src});
 async function drawCard(p,url){
-  await Promise.all([document.fonts.load('800 60px Cairo'),document.fonts.load('600 30px Cairo')]);
-  const c=document.createElement('canvas');c.width=900;c.height=1200;const x=c.getContext('2d');
+  await Promise.all([document.fonts.load('800 50px Cairo'),document.fonts.load('700 38px Montserrat')]);
+  const t=await img('assets/card-template.jpg');
+  const c=document.createElement('canvas');c.width=t.width;c.height=t.height;const x=c.getContext('2d');
+  x.drawImage(t,0,0);
   const rr=(a,b,w,h,r)=>{x.beginPath();x.roundRect(a,b,w,h,r)};
-  x.fillStyle='#fff';x.fillRect(0,0,900,1200);
-  let g=x.createLinearGradient(0,0,260,230);g.addColorStop(0,'#146EF5');g.addColorStop(1,'#5BE3FF');
-  x.fillStyle=g;x.beginPath();x.moveTo(0,0);x.lineTo(250,0);x.lineTo(0,220);x.fill();
-  x.fillStyle='#0D1B3D';x.beginPath();x.moveTo(650,0);x.lineTo(900,0);x.lineTo(900,240);x.fill();
-  x.fillStyle='#e8f4fc';x.beginPath();x.moveTo(900,1200);x.lineTo(900,1020);x.lineTo(700,1200);x.fill();
-  const lg=await img('assets/logo.png');if(lg)x.drawImage(lg,230,55,90,90);
-  x.textAlign='center';x.direction='ltr';x.font='800 64px Cairo';x.fillStyle='#0D1B3D';x.fillText('NextStep',lg?490:380,125);
-  x.fillStyle='#35D6F5';x.fillText('AI',lg?740:690,125);
+  // الصورة الشخصية داخل الإطار المعتمد
   const ph=p.avatar_url?await img(p.avatar_url):null;
-  x.save();rr(300,200,300,340,36);x.clip();
-  if(ph){const s=Math.max(300/ph.width,340/ph.height),w=ph.width*s,h=ph.height*s;x.drawImage(ph,300+(300-w)/2,200+(340-h)/2,w,h)}else{x.fillStyle='#dbeaf6';x.fillRect(300,200,300,340)}
-  x.restore();x.lineWidth=6;x.strokeStyle='#35D6F5';rr(300,200,300,340,36);x.stroke();
-  x.direction='rtl';x.fillStyle='#0D1B3D';x.font='800 58px Cairo';x.fillText(p.full_name,450,650,760);
-  x.lineWidth=3;rr(150,685,600,66,33);x.stroke();x.direction='ltr';x.font='700 30px Cairo';x.fillText('Participant ID:  '+p.code,450,728);
-  x.fillStyle='#0D1B3D';x.beginPath();x.moveTo(0,790);x.lineTo(850,790);x.lineTo(900,875);x.lineTo(850,960);x.lineTo(0,960);x.fill();
-  x.direction='rtl';x.fillStyle='#fff';x.font='600 34px Cairo';x.fillText('مشارك في تحدي',450,845);
-  x.font='800 84px Cairo';x.fillStyle='#5BE3FF';x.fillText('سباق الأثر',450,935);
-  x.fillStyle='#fff';x.strokeStyle='#35D6F5';x.lineWidth=4;rr(60,1000,190,190,20);x.fill();x.stroke();
-  const q=qrcode(0,'M');q.addData(url);q.make();const n=q.getModuleCount(),m=150/n;x.fillStyle='#000';
-  for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(q.isDark(r,k))x.fillRect(80+k*m,1020+r*m,m+.5,m+.5);
-  x.fillStyle='#0D1B3D';x.textAlign='right';x.font='600 36px Cairo';x.fillText('خطوة منك...',840,1070);x.fillText('أثر يمتد إلى الآخرين.',840,1125);
+  if(ph){x.save();rr(363,310,360,369,46);x.clip();const s=Math.max(360/ph.width,369/ph.height),w=ph.width*s,h=ph.height*s;x.drawImage(ph,363+(360-w)/2,310+(369-h)/2,w,h);x.restore()}
+  // الاسم
+  x.textAlign='center';x.textBaseline='middle';x.direction='rtl';x.fillStyle='#0D1B3D';
+  let fs=48;x.font=`800 ${fs}px Cairo`;while(x.measureText(p.full_name).width>520&&fs>24){fs-=2;x.font=`800 ${fs}px Cairo`}
+  x.fillText(p.full_name,541,743);
+  // رقم المشاركة
+  x.direction='ltr';x.textAlign='left';fs=38;x.font=`700 ${fs}px Montserrat,Cairo`;while(x.measureText(p.code).width>265&&fs>20){fs-=2;x.font=`700 ${fs}px Montserrat,Cairo`}
+  x.fillText(p.code,562,827);
+  // QR حقيقي
+  x.fillStyle='#fff';rr(151,1118,190,185,14);x.fill();
+  const q=qrcode(0,'M');q.addData(url);q.make();const n=q.getModuleCount(),m=158/n;x.fillStyle='#000';
+  for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(q.isDark(r,k))x.fillRect(167+k*m,1131+r*m,m+.5,m+.5);
   return c}
 
 // ---- الراوتر ----
